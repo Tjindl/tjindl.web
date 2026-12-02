@@ -2,15 +2,25 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 2rem 0 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 1.75rem 0 1rem;
     border-top: 1px solid var(--divider);
     margin-top: 4rem;
 }
 
-.copyright {
-    font-family: 'Space Mono', monospace;
+.copyright,
+.colophon {
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-secondary);
+}
+
+/* The colophon names the typefaces and closes the page with a Q.E.D. mark */
+.colophon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
 }
 
 .highlight {
@@ -18,7 +28,27 @@
 }
 
 .qed {
-    font-family: 'STIX Two Text', 'Times New Roman', serif;
+    font-family: var(--font-math);
     font-size: 1.1rem;
+    line-height: 1;
     color: var(--primary);
+}
+
+/* On the home page the footer is the last ruled band: the section above already draws the rule */
+.home-content .footer {
+    margin-top: 0;
+    border-top: 0;
+    padding: 28px 56px;
+}
+
+@media (max-width: 1100px) {
+    .home-content .footer {
+        padding: 28px 32px;
+    }
+}
+
+@media (max-width: 768px) {
+    .home-content .footer {
+        padding: 24px 20px;
+    }
 }

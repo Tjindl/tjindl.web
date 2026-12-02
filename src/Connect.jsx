@@ -47,9 +47,11 @@ function Connect() {
             });
     };
 
+    // The panel is always set in the dark palette (data-theme scopes those tokens to it), so the
+    // page closes on an ink block in light mode and a raised panel in dark mode.
     return (
-        <div className="connect-grid">
-            <div className="connect-info">
+        <div className="connect-panel" data-theme="dark">
+            <div className="connect-head">
                 <p className="connect-lead">Email is the fastest way to reach me, or send a note with the form.</p>
 
                 <div className="email-block">
@@ -59,7 +61,9 @@ function Connect() {
                         {copied ? 'Copied' : 'Copy'}
                     </button>
                 </div>
+            </div>
 
+            <div className="connect-grid">
                 <div className="connect-links">
                     {SOCIAL_LINKS.map((link) => (
                         <a
@@ -77,27 +81,27 @@ function Connect() {
                         </a>
                     ))}
                 </div>
+
+                <form className="contact-form" ref={formRef} onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label htmlFor="user_name">Name</label>
+                        <input type="text" name="user_name" id="user_name" placeholder="Your name" required />
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="user_email">Email</label>
+                        <input type="email" name="user_email" id="user_email" placeholder="you@example.com" required />
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="message">Message</label>
+                        <textarea name="message" id="message" rows="4" placeholder="What's on your mind?" required></textarea>
+                    </div>
+
+                    <button type="submit" className="btn btn-primary connect-submit" disabled={loading}>
+                        {loading ? 'Sending...' : status === 'success' ? 'Sent' : status === 'error' ? 'Failed — try again' : 'Send message'}
+                        {!loading && !status && <FiSend aria-hidden="true" />}
+                    </button>
+                </form>
             </div>
-
-            <form className="contact-form" ref={formRef} onSubmit={handleSubmit}>
-                <div className="form-group">
-                    <label htmlFor="user_name">Name</label>
-                    <input type="text" name="user_name" id="user_name" placeholder="Your name" required />
-                </div>
-                <div className="form-group">
-                    <label htmlFor="user_email">Email</label>
-                    <input type="email" name="user_email" id="user_email" placeholder="you@example.com" required />
-                </div>
-                <div className="form-group">
-                    <label htmlFor="message">Message</label>
-                    <textarea name="message" id="message" rows="4" placeholder="What's on your mind?" required></textarea>
-                </div>
-
-                <button type="submit" className="btn btn-primary connect-submit" disabled={loading}>
-                    {loading ? 'Sending...' : status === 'success' ? 'Sent' : status === 'error' ? 'Failed — try again' : 'Send message'}
-                    {!loading && !status && <FiSend aria-hidden="true" />}
-                </button>
-            </form>
         </div>
     );
 }

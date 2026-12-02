@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import Navigation from './Navigation.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
+import AsciiField from './components/AsciiField.jsx';
 import Home from './pages/Home.jsx';
 import './App.css';
 
@@ -34,6 +35,7 @@ function App() {
     <BrowserRouter basename={basename}>
       <MotionConfig reducedMotion="user">
         <div className="App">
+          <AsciiField />
           <ScrollManager />
           <Navigation />
           <Suspense fallback={null}>

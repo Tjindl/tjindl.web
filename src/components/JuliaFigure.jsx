@@ -16,7 +16,16 @@ attribute vec2 a_pos;
 void main() { gl_Position = vec4(a_pos, 0.0, 1.0); }
 `;
 
-// Escape-time rendering of the filled Julia set of f(z) = z² + c, with smooth iteration counts.
+// Printed dot size in CSS pixels: the figure is sampled once per dot, like a riso print.
+const DOT = 3;
+// Where the filled set's interior sits on the ink ramp: half-way between the second and third
+// inks, so it prints as an even 50% dither of the two.
+const INTERIOR_TONE = 1.5;
+
+// Escape-time rendering of the filled Julia set of f(z) = z² + c, printed in four inks with an
+// ordered dither. Each dot's escape time becomes a tone from 0 (page) to 3 (last ink); the fraction
+// between two inks is resolved against a 4×4 Bayer threshold that is fixed per dot, so the pattern
+// stays still while the set moves through it.
 const FRAGMENT_SHADER = `
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -25,17 +34,21 @@ precision mediump float;
 #endif
 uniform vec2 u_res;
 uniform vec2 u_c;
-uniform vec3 u_bg;
-uniform vec3 u_accent;
-uniform vec3 u_glow;
-uniform vec3 u_edge;
-uniform vec3 u_ink;
-uniform float u_haze;
+uniform float u_dot;
+uniform vec3 u_ink0;
+uniform vec3 u_ink1;
+uniform vec3 u_ink2;
+uniform vec3 u_ink3;
 const int MAX_ITER = 200;
 
+// 2×2 and 4×4 Bayer thresholds in [0, 1), computed from the cell index without a lookup table.
+float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
+float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
+
 void main() {
-    // The shorter side of the canvas spans [-1.35, 1.35] in the complex plane.
-    vec2 z = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y) * 2.7;
+    vec2 cell = floor(gl_FragCoord.xy / u_dot);
+    // The shorter side of the canvas spans [-1.35, 1.35] in the complex plane; sample the dot's centre.
+    vec2 z = ((cell + 0.5) * u_dot - 0.5 * u_res) / min(u_res.x, u_res.y) * 2.7;
     float n = 0.0;
     bool escaped = false;
     for (int i = 0; i < MAX_ITER; i++) {
@@ -43,21 +56,22 @@ void main() {
         if (dot(z, z) > 256.0) { escaped = true; break; }
         n += 1.0;
     }
-    // The interior continues the escape gradient's last step: edge colour into ink.
-    vec3 col = mix(u_edge, u_ink, 0.6);
+    float tone = ${INTERIOR_TONE.toFixed(1)};
     if (escaped) {
+        // Slow-escaping points sit near the set, so they take the later inks.
         float smoothN = n + 1.0 - log2(0.5 * log2(dot(z, z)));
         float t = log(max(smoothN, 1.0)) / log(float(MAX_ITER));
-        // Slow-escaping points sit near the set: a glow far out, a body in the primary accent, then the edge
-        // colour (gold embers in dark mode, oxblood ink in light).
-        col = mix(u_bg, u_glow, smoothstep(0.14, 0.44, t) * u_haze);
-        col = mix(col, u_accent, smoothstep(0.38, 0.66, t));
-        col = mix(col, u_edge, smoothstep(0.68, 0.93, t));
-        col = mix(col, u_ink, smoothstep(0.93, 1.0, t) * 0.4);
+        tone = 3.0 * smoothstep(0.12, 0.92, t);
     }
+    // Strictly greater: a whole tone must not spill into the next ink where the threshold is 0.
+    float ink = floor(tone) + (fract(tone) > bayer4(cell) ? 1.0 : 0.0);
+    vec3 col = ink < 0.5 ? u_ink0 : ink < 1.5 ? u_ink1 : ink < 2.5 ? u_ink2 : u_ink3;
     gl_FragColor = vec4(col, 1.0);
 }
 `;
+
+// The same 4×4 Bayer thresholds for the CPU-drawn inset.
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16);
 
 function parseColor(value) {
     const v = value.trim();
@@ -76,10 +90,7 @@ function readTheme() {
     return {
         bg: parseColor(style.getPropertyValue('--bg-darker')),
         accent: parseColor(style.getPropertyValue('--primary-rgb')),
-        glow: parseColor(style.getPropertyValue('--julia-glow-rgb')),
-        edge: parseColor(style.getPropertyValue('--julia-edge-rgb')),
-        ink: parseColor(style.getPropertyValue('--text-primary')),
-        haze: parseFloat(style.getPropertyValue('--julia-haze')) || 0.8,
+        inks: [0, 1, 2, 3].map((i) => parseColor(style.getPropertyValue(`--dither-${i}`))),
     };
 }
 
@@ -151,8 +162,8 @@ function JuliaFigure() {
         gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
         const uniform = (name) => gl.getUniformLocation(program, name);
         const u = {
-            res: uniform('u_res'), c: uniform('u_c'), bg: uniform('u_bg'), accent: uniform('u_accent'),
-            glow: uniform('u_glow'), edge: uniform('u_edge'), ink: uniform('u_ink'), haze: uniform('u_haze'),
+            res: uniform('u_res'), c: uniform('u_c'), dot: uniform('u_dot'),
+            inks: [0, 1, 2, 3].map((i) => uniform(`u_ink${i}`)),
         };
 
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -178,13 +189,14 @@ function JuliaFigure() {
             inset.width = w;
             inset.height = h;
             const image = insetCtx.createImageData(w, h);
-            const accent = theme.accent.map((x) => x * 255);
-            const glow = theme.glow.map((x) => x * 255);
-            // M itself takes the same fill as a connected Julia set's interior (see the shader).
-            const [ir, ig, ib] = theme.edge.map((v, c) => (v + (theme.ink[c] - v) * 0.6) * 255);
+            const inks = theme.inks.map((ink) => ink.map((v) => v * 255));
+            // Printed like the main figure, in dots of the same CSS size; M takes the Julia interior's tone.
+            const dot = Math.max(1, Math.round(DOT * dpr * 0.75));
             for (let py = 0; py < h; py++) {
                 for (let px = 0; px < w; px++) {
-                    const { re, im } = toC(px / w, py / h);
+                    const cx = Math.floor(px / dot);
+                    const cy = Math.floor(py / dot);
+                    const { re, im } = toC(((cx + 0.5) * dot) / w, ((cy + 0.5) * dot) / h);
                     let x = 0;
                     let y = 0;
                     let n = 0;
@@ -192,15 +204,10 @@ function JuliaFigure() {
                         [x, y] = [x * x - y * y + re, 2 * x * y + im];
                         n++;
                     }
-                    const i = (py * w + px) * 4;
-                    if (n === 80) {
-                        image.data.set([ir, ig, ib, 200], i);
-                    } else {
-                        // Escape bands shade from the glow (fast) to the primary accent (near M's boundary).
-                        const k = Math.min(1, n / 18);
-                        const rgb = glow.map((v, c) => v + (accent[c] - v) * k);
-                        image.data.set([...rgb, Math.min(255, n * 9)], i);
-                    }
+                    const tone = n === 80 ? INTERIOR_TONE : 3 * Math.min(1, n / 22);
+                    const threshold = BAYER4[(cy % 4) * 4 + (cx % 4)];
+                    const ink = Math.min(3, Math.floor(tone) + (tone % 1 > threshold ? 1 : 0));
+                    image.data.set([...inks[ink], 255], (py * w + px) * 4);
                 }
             }
             insetImage = image;
@@ -212,25 +219,21 @@ function JuliaFigure() {
             const x = ((c.re - C_RE[0]) / (C_RE[1] - C_RE[0])) * inset.width;
             const y = ((C_IM[1] - c.im) / (C_IM[1] - C_IM[0])) * inset.height;
             const dpr = inset.width / inset.clientWidth;
+            // The current c as a square pixel, ringed in the page colour so it shows on any ink.
+            const size = 7 * dpr;
+            const ring = 2 * dpr;
+            insetCtx.fillStyle = `rgb(${theme.bg.map((v) => v * 255).join(',')})`;
+            insetCtx.fillRect(x - size / 2 - ring, y - size / 2 - ring, size + 2 * ring, size + 2 * ring);
             insetCtx.fillStyle = `rgb(${theme.accent.map((v) => v * 255).join(',')})`;
-            insetCtx.strokeStyle = `rgb(${theme.bg.map((v) => v * 255).join(',')})`;
-            insetCtx.lineWidth = 2 * dpr;
-            insetCtx.beginPath();
-            insetCtx.arc(x, y, 4 * dpr, 0, Math.PI * 2);
-            insetCtx.fill();
-            insetCtx.stroke();
+            insetCtx.fillRect(x - size / 2, y - size / 2, size, size);
         };
 
         const draw = () => {
             gl.viewport(0, 0, canvas.width, canvas.height);
             gl.uniform2f(u.res, canvas.width, canvas.height);
             gl.uniform2f(u.c, c.re, c.im);
-            gl.uniform3fv(u.bg, theme.bg);
-            gl.uniform3fv(u.accent, theme.accent);
-            gl.uniform3fv(u.glow, theme.glow);
-            gl.uniform3fv(u.edge, theme.edge);
-            gl.uniform3fv(u.ink, theme.ink);
-            gl.uniform1f(u.haze, theme.haze);
+            gl.uniform1f(u.dot, DOT * (canvas.clientWidth ? canvas.width / canvas.clientWidth : 1));
+            theme.inks.forEach((ink, i) => gl.uniform3fv(u.inks[i], ink));
             gl.drawArrays(gl.TRIANGLES, 0, 3);
             drawInset();
 

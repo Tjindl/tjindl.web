@@ -1,43 +1,63 @@
 .os-list {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 20px;
 }
 
+/* Counts: teal for merged (settled) work, ochre for work still in review, ink for the rest */
 .os-summary {
   display: flex;
-  gap: 1.5rem;
+  gap: 0.5rem 1.75rem;
   flex-wrap: wrap;
-  font-family: 'Space Mono', monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-label);
   color: var(--text-secondary);
-  margin-bottom: -12px;
+  margin-bottom: 4px;
+}
+
+.os-summary > span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.os-summary > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: var(--text-secondary);
+  align-self: center;
 }
 
 .os-summary strong {
-  color: var(--teal);
-  font-size: 1.1rem;
-  margin-right: 0.3rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
-.os-count-open strong {
-  color: var(--amber);
+.os-summary > .os-count-merged::before {
+  background: var(--teal);
 }
 
-.os-count-repos strong {
-  color: var(--rose);
+.os-summary > .os-count-open::before {
+  background: var(--amber);
 }
 
+/* One card per repository: header, then its pull requests as ruled rows */
 .os-repo {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
 }
 
 .os-repo-header {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.4rem;
+  padding: 18px 22px 16px;
+  border-bottom: 1px solid var(--divider);
 }
 
 .os-repo-top {
@@ -52,12 +72,11 @@
   align-items: center;
   gap: 0.35rem;
   flex-shrink: 0;
-  font-family: 'Space Mono', monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-chip);
   color: var(--text-secondary);
   padding: 3px 9px;
   border: 1px solid var(--border-light);
-  border-radius: 999px;
 }
 
 /* Stars in GitHub's traditional gold */
@@ -105,34 +124,35 @@
 .os-prs {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  border-left: 1px solid var(--divider);
-  padding-left: 4px;
 }
 
 .os-pr {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 10px 12px;
-  border-radius: 8px;
+  gap: 0.4rem;
+  padding: 16px 22px;
   transition: background-color 0.2s ease;
 }
 
+.os-pr + .os-pr {
+  border-top: 1px solid var(--divider);
+}
+
 .os-pr:hover {
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  background: rgba(var(--primary-rgb), 0.04);
 }
 
 .os-pr-top {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
 }
 
 .os-pr-title {
   font-size: 1rem;
   font-weight: 500;
+  line-height: 1.4;
   color: var(--text-primary);
   text-decoration: none;
   transition: color 0.2s ease;
@@ -143,10 +163,9 @@
 }
 
 .os-badge {
-  font-family: 'Space Mono', monospace;
+  font-family: var(--font-mono);
   font-size: var(--fs-chip);
   padding: 2px 8px;
-  border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -165,16 +184,18 @@
 }
 
 .os-pr-desc {
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--text-body);
+  max-width: 40em;
 }
 
 .os-pr-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.9rem;
-  font-family: 'Space Mono', monospace;
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
   font-size: var(--fs-chip);
   color: var(--text-secondary);
 }
@@ -184,9 +205,32 @@
 }
 
 .os-repo-logo {
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
-  margin-right: 0.45em;
+  margin-right: 0.5em;
+  box-shadow: 0 0 0 1px var(--border-light);
+}
+
+.os-repo-name:focus-visible,
+.os-pr-title:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .os-repo-header,
+  .os-pr {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .os-pr-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .os-repo-top {
+    align-items: flex-start;
+  }
 }

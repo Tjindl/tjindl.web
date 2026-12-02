@@ -88,25 +88,26 @@ function Bullets({ items }) {
     );
 }
 
+// Logo on a timeline rail; the date sits on the title line so the content gets the full width.
 function ItemRow({ item }) {
     return (
         <div className="item-row">
-            <div className="item-meta">{item.date}</div>
-            <div className="item-content">
-                <img src={item.logo} alt={item.company} className="item-logo" />
-                <div className="item-main">
+            <img src={item.logo} alt={item.company} className="item-logo" />
+            <div className="item-main">
+                <header className="item-header">
                     <h3 className="item-title">{item.role}</h3>
-                    <p className="item-subtitle">{item.company} · {item.location}</p>
-                    <Bullets items={item.bullets} />
-                    {item.previous?.map((prev) => (
-                        <div className="item-previous" key={prev.role}>
-                            <p className="item-previous-label">Previously · {prev.date}</p>
-                            <h4 className="item-previous-role">{prev.role}</h4>
-                            <Bullets items={prev.bullets} />
-                        </div>
-                    ))}
-                    {item.tech && <p className="item-tech">{item.tech.join(' · ')}</p>}
-                </div>
+                    <span className="item-date">{item.date}</span>
+                </header>
+                <p className="item-subtitle">{item.company} · {item.location}</p>
+                <Bullets items={item.bullets} />
+                {item.previous?.map((prev) => (
+                    <div className="item-previous" key={prev.role}>
+                        <p className="item-previous-label">Previously · {prev.date}</p>
+                        <h4 className="item-previous-role">{prev.role}</h4>
+                        <Bullets items={prev.bullets} />
+                    </div>
+                ))}
+                {item.tech && <p className="item-tech">{item.tech.join(' · ')}</p>}
             </div>
         </div>
     );

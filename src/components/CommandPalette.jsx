@@ -20,7 +20,7 @@ function buildCommands({ theme, onToggleTheme, goToSection, navigate }) {
             id: `nav-${link.to}`,
             group: 'Go to',
             label: link.name,
-            hint: link.index,
+            hint: `/${link.to}`,
             icon: FiHash,
             run: () => goToSection(link.to),
         })),

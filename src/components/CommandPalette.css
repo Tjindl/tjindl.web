@@ -6,9 +6,7 @@
     justify-content: center;
     align-items: flex-start;
     padding: 14vh 16px 16px;
-    background: color-mix(in srgb, var(--bg-darker) 55%, transparent);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: color-mix(in srgb, var(--bg-darker) 82%, transparent);
 }
 
 .palette {
@@ -17,21 +15,16 @@
     flex-direction: column;
     background: var(--bg-darker);
     border: 1px solid var(--border-light);
-    border-radius: 14px;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.04) inset,
-        0 24px 80px -12px rgba(0, 0, 0, 0.35);
     overflow: hidden;
 }
 
 .palette kbd {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     line-height: 1;
     color: var(--text-secondary);
     border: 1px solid var(--border-light);
     border-bottom-width: 2px;
-    border-radius: 4px;
     padding: 3px 5px;
     min-width: 1.4em;
     text-align: center;
@@ -53,7 +46,7 @@
     background: none;
     border: none;
     outline: none;
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-body);
     font-size: 1rem;
     color: var(--text-primary);
 }
@@ -72,10 +65,8 @@
 }
 
 .palette-group {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: var(--text-secondary);
     padding: 12px 10px 6px;
 }
@@ -85,7 +76,6 @@
     align-items: center;
     gap: 12px;
     padding: 9px 10px;
-    border-radius: 8px;
     cursor: pointer;
     color: var(--text-body);
 }
@@ -128,7 +118,7 @@
 
 .palette-hint {
     flex-shrink: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     color: var(--text-secondary);
 }
@@ -149,7 +139,7 @@
     gap: 18px;
     padding: 10px 16px;
     border-top: 1px solid var(--divider);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--text-secondary);
 }
@@ -165,13 +155,12 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    height: 30px;
+    height: 32px;
     padding: 0 6px 0 10px;
     background: none;
-    border: 1px solid var(--divider);
-    border-radius: 999px;
+    border: 1px solid var(--border-light);
     color: var(--text-secondary);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.75rem;
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
@@ -181,13 +170,12 @@
     font-family: inherit;
     font-size: 0.68rem;
     border: 1px solid var(--border-light);
-    border-radius: 999px;
     padding: 2px 7px;
 }
 
 .palette-trigger:hover {
-    color: var(--primary);
-    border-color: var(--primary);
+    color: var(--text-primary);
+    border-color: var(--text-primary);
 }
 
 .palette-trigger:focus-visible {

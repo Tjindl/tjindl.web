@@ -4,27 +4,24 @@ import './Navigation.css';
 import { useState, useEffect, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiMenu, FiX, FiFileText, FiSun, FiMoon, FiSearch, FiBookOpen } from 'react-icons/fi';
-import { RESUME_URL, navLinks, isMac } from './site';
+import { FiMenu, FiX, FiFileText, FiSun, FiMoon, FiSearch } from 'react-icons/fi';
+import { RESUME_URL, BAR_HEIGHT, navLinks, isMac } from './site';
 import { hasWriting } from './blog/posts';
 import CommandPalette from './components/CommandPalette.jsx';
-import NameCycle from './components/NameCycle.jsx';
 import useActiveSection from './useActiveSection';
 
 // Browser chrome colours (meta theme-color), matching --bg-darker in each theme.
-const THEME_COLORS = { light: '#f7f5f1', dark: '#13100e' };
+const THEME_COLORS = { light: '#f3f3f0', dark: '#000000' };
 
-// Links shown in the rail away from the home page.
+// Pages listed in the mobile menu away from the home page.
 const pageLinks = [
-    { name: 'Home', to: '/', index: '01' },
-    ...(hasWriting ? [{ name: 'Writing', to: '/blog', index: '02' }] : []),
+    { name: 'Home', to: '/' },
+    ...(hasWriting ? [{ name: 'Writing', to: '/blog' }] : []),
 ];
 
 function Navigation() {
     const { pathname } = useLocation();
     const onHome = pathname === '/';
-    // Post pages draw their own rail with the post's table of contents.
-    const onPost = pathname.startsWith('/blog/');
     const [isMobileOpen, setIsMobileOpen] = useState(false);
     const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || 'light');
     const [paletteOpen, setPaletteOpen] = useState(false);
@@ -70,11 +67,10 @@ function Navigation() {
             href={`#${link.to}`}
             smooth={true}
             duration={500}
-            offset={-80}
+            offset={-BAR_HEIGHT}
             onClick={onClick}
             className={`nav-item ${activeSection === link.to ? 'active' : ''}`}
         >
-            <span className="nav-index">{link.index}</span>
             <span className="nav-label">{link.name}</span>
         </ScrollLink>
     );
@@ -85,60 +81,58 @@ function Navigation() {
             to={link.to}
             className={`nav-item ${pathname === link.to ? 'active' : ''}`}
         >
-            <span className="nav-index">{link.index}</span>
             <span className="nav-label">{link.name}</span>
         </Link>
     );
 
+    // The name in the bar leads home; on the home page it scrolls back to the top.
+    const brand = (
+        <>
+            <span className="bar-pixel" aria-hidden="true" />
+            Tushar Jindal
+        </>
+    );
+    const brandLink = onHome ? (
+        <ScrollLink to="about" href="#about" smooth={true} duration={500} offset={-BAR_HEIGHT} className="bar-brand">{brand}</ScrollLink>
+    ) : (
+        <Link to="/" className="bar-brand">{brand}</Link>
+    );
+
     return (
         <>
-            {/* The home intro and post pages draw their own rails */}
-            {!onHome && !onPost && (
-                <div className="nav-rail desktop-only">
-                    <nav className="navigation">
-                        <div className="nav-items">{pageLinks.map(pageLink)}</div>
-                    </nav>
-                    <NameCycle />
+            {/* One bar across the top of the frame, like a window's title bar */}
+            <header className="site-bar desktop-only">
+                <div className="site-bar-inner">
+                    {brandLink}
+                    {hasWriting && (
+                        <nav className="bar-links" aria-label="Pages">
+                            <Link to="/blog" className={`bar-link ${pathname.startsWith('/blog') ? 'active' : ''}`}>
+                                Writing
+                            </Link>
+                        </nav>
+                    )}
+                    <button
+                        type="button"
+                        className="palette-trigger"
+                        onClick={() => setPaletteOpen(true)}
+                        aria-label="Open command palette"
+                    >
+                        <FiSearch aria-hidden="true" />
+                        <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+                    </button>
+                    <button className="theme-toggle" onClick={(e) => toggleTheme(e.currentTarget)} aria-label="Toggle theme">
+                        {theme === 'dark' ? <FiSun /> : <FiMoon />}
+                    </button>
+                    <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="btn btn-primary bar-resume">
+                        <FiFileText aria-hidden="true" />
+                        Resume
+                    </a>
                 </div>
-            )}
-
-            <div className="nav-corner desktop-only">
-                <button
-                    type="button"
-                    className="palette-trigger"
-                    onClick={() => setPaletteOpen(true)}
-                    aria-label="Open command palette"
-                >
-                    <FiSearch aria-hidden="true" />
-                    <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
-                </button>
-                {hasWriting && (
-                    <Link to="/blog" className="resume-corner-link">
-                        <FiBookOpen />
-                        <span>Writing</span>
-                    </Link>
-                )}
-                <a
-                    href={RESUME_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="resume-corner-link"
-                >
-                    <FiFileText />
-                    <span>Resume</span>
-                </a>
-                <button className="theme-toggle" onClick={(e) => toggleTheme(e.currentTarget)} aria-label="Toggle theme">
-                    {theme === 'dark' ? <FiSun /> : <FiMoon />}
-                </button>
-            </div>
+            </header>
 
             {/* Mobile nav */}
             <div className="mobile-nav-bar">
-                {onHome ? (
-                    <ScrollLink to="about" smooth={true} duration={500} className="mobile-brand">Tushar Jindal</ScrollLink>
-                ) : (
-                    <Link to="/" className="mobile-brand">Tushar Jindal</Link>
-                )}
+                {brandLink}
                 <button className="theme-toggle" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">
                     <FiSearch />
                 </button>
