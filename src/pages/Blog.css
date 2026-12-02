@@ -25,7 +25,7 @@
 }
 
 .blog-title {
-    font-family: 'Instrument Serif', serif;
+    font-family: var(--font-display);
     font-size: clamp(3.25rem, 10vw, 5rem);
     font-weight: 400;
     line-height: 1;
@@ -46,7 +46,7 @@
     align-items: center;
     gap: 0.35rem;
     flex-shrink: 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
     color: var(--text-secondary);
     text-decoration: none;
@@ -70,7 +70,7 @@
     align-items: center;
     gap: 0.9rem;
     margin-bottom: 10px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
     font-weight: 400;
     color: var(--rose);
@@ -82,7 +82,7 @@
     align-items: center;
     gap: 0.4rem;
     margin-bottom: 32px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
     color: var(--text-secondary);
     text-decoration: none;
@@ -94,11 +94,11 @@
 }
 
 .post-title {
-    font-family: 'Instrument Serif', serif;
-    font-size: clamp(2.6rem, 7vw, 3.9rem);
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.6vw, 2.75rem);
     font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.01em;
+    line-height: 1.15;
+    letter-spacing: 0;
     text-wrap: balance;
     margin-bottom: 1rem;
 }
@@ -119,7 +119,7 @@
     padding-bottom: 28px;
     margin-bottom: 40px;
     border-bottom: 1px solid var(--divider);
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-secondary);
 }
@@ -141,7 +141,6 @@
     margin-top: 48px;
     padding: 14px 18px;
     border: 1px solid var(--border-light);
-    border-radius: 10px;
     font-size: var(--fs-small);
     color: var(--text-secondary);
 }
@@ -198,8 +197,8 @@
 }
 
 .prose h2 {
-    font-family: 'Instrument Serif', serif;
-    font-size: 2rem;
+    font-family: var(--font-display);
+    font-size: 1.625rem;
     font-weight: 400;
     line-height: 1.15;
     margin-top: 2.1em;
@@ -215,7 +214,7 @@
 .prose .header-anchor {
     position: absolute;
     left: -1em;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.8em;
     color: var(--primary);
     text-decoration: none;
@@ -258,16 +257,16 @@
 }
 
 .prose li::marker {
-    color: var(--primary);
+    color: var(--text-secondary);
 }
 
 .prose blockquote {
     padding-left: 1.1em;
     border-left: 2px solid var(--primary);
-    font-family: 'Instrument Serif', serif;
-    font-size: 1.4rem;
-    line-height: 1.45;
-    font-style: italic;
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    font-weight: 350;
+    line-height: 1.5;
     color: var(--text-primary);
 }
 
@@ -290,7 +289,6 @@
     height: auto;
     margin: 1.6em auto;
     border: 1px solid var(--border-light);
-    border-radius: 10px;
 }
 
 .prose table {
@@ -310,19 +308,16 @@
 }
 
 .prose th {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     font-weight: 400;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: var(--text-secondary);
 }
 
 .prose :not(pre) > code {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.84em;
     padding: 0.12em 0.4em;
-    border-radius: 4px;
     background: color-mix(in srgb, var(--text-primary) 7%, transparent);
     color: var(--text-primary);
 }
@@ -342,7 +337,7 @@
 
 /* Footnotes */
 .prose .footnote-ref a {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.72em;
     text-decoration: none;
     color: var(--primary);
@@ -371,16 +366,13 @@
     margin: 1.6em 0;
     background: var(--code-bg);
     border: 1px solid var(--border-light);
-    border-radius: 10px;
 }
 
 .prose .code-lang {
     grid-area: lang;
     padding: 10px 16px 0;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: var(--text-secondary);
 }
 
@@ -388,12 +380,11 @@
     grid-area: copy;
     margin: 8px 10px 0 0;
     padding: 2px 10px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.68rem;
     color: var(--text-secondary);
     background: none;
     border: 1px solid var(--border-light);
-    border-radius: 999px;
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
 }
@@ -408,7 +399,7 @@
     margin: 0;
     padding: 10px 18px 18px;
     overflow-x: auto;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.82rem;
     line-height: 1.7;
     color: var(--code-text);
@@ -471,7 +462,7 @@
 }
 
 .post-end-mark {
-    font-family: 'STIX Two Text', 'Times New Roman', serif;
+    font-family: var(--font-math);
     font-size: 1.2rem;
     color: var(--primary);
 }
@@ -481,12 +472,11 @@
     align-items: center;
     gap: 0.4rem;
     padding: 4px 12px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-secondary);
     background: none;
     border: 1px solid var(--border-light);
-    border-radius: 999px;
     cursor: pointer;
     transition: color 0.2s ease, border-color 0.2s ease;
 }
@@ -509,7 +499,6 @@
     gap: 0.35rem;
     padding: 16px 18px;
     border: 1px solid var(--border-light);
-    border-radius: 10px;
     text-decoration: none;
     transition: border-color 0.2s ease, background-color 0.2s ease;
 }
@@ -529,14 +518,14 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-secondary);
 }
 
 .pager-title {
-    font-family: 'Instrument Serif', serif;
-    font-size: 1.3rem;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
     line-height: 1.2;
     color: var(--text-primary);
 }
@@ -550,9 +539,15 @@
     outline-offset: 2px;
 }
 
-/* Table of contents, drawn in the nav rail's style; long lists scroll within the rail */
+/* Table of contents, drawn in the home section list's style and pinned in the frame's left
+   margin under the bar; long lists scroll within it */
 .post-toc {
-    max-height: calc(100vh - 80px);
+    position: fixed;
+    top: calc(var(--bar-h) + 48px);
+    left: calc(max(0px, (100vw - var(--frame)) / 2) + 32px);
+    z-index: 10;
+    width: 200px;
+    max-height: calc(100vh - var(--bar-h) - 96px);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
@@ -567,7 +562,6 @@
 .post-toc .nav-item {
     white-space: normal;
     line-height: 1.35;
-    max-width: 220px;
 }
 
 .post-toc .toc-level-3 {
@@ -586,19 +580,12 @@
     min-height: 80vh;
 }
 
-.not-found-mark {
-    font-family: 'STIX Two Text', 'Times New Roman', serif;
-    font-size: clamp(6rem, 20vw, 9rem);
-    line-height: 1;
-    color: var(--primary);
-    margin: 0.5rem 0 1rem;
-}
-
 .not-found-title {
-    font-family: 'Instrument Serif', serif;
-    font-size: clamp(2rem, 5vw, 2.6rem);
+    font-family: var(--font-display);
+    text-wrap: balance;
+    font-size: clamp(1.75rem, 4.4vw, 2.25rem);
     font-weight: 400;
-    line-height: 1.15;
+    line-height: 1.2;
     margin-bottom: 2rem;
 }
 

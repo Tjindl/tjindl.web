@@ -1,35 +1,100 @@
-/* Navigation.css - numbered sidebar nav with accent rail */
+/* Navigation.css: the top bar, the section list in the home intro, and the mobile menu */
 
-.nav-rail {
+/* The top bar spans the window with a rule beneath it; inside, it carries the frame's side rules
+   so the frame runs unbroken from the top of the page. Opaque, so content slides under it cleanly. */
+.site-bar {
   position: fixed;
-  top: 40px;
-  left: 40px;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--bar-h);
+  background: var(--bg-darker);
+  border-bottom: 1px solid var(--rule);
   z-index: 1000;
 }
 
-.navigation {
-  border-left: 1px solid var(--divider);
-  padding-left: 16px;
+.site-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: var(--frame);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px 0 40px;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
 }
 
-.nav-name-cycle {
-  margin-top: 14px;
-  padding-left: 16px;
-  padding-right: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--divider);
-  width: 140px;
+.bar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1;
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.nav-name-text {
-  display: block;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.8rem;
+/* One lit pixel: the only colour in the bar */
+.bar-pixel {
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  flex-shrink: 0;
+}
+
+.bar-links {
+  display: flex;
+  gap: 1.5rem;
+  margin-right: 0.5rem;
+}
+
+.bar-link {
+  font-size: var(--fs-small);
   color: var(--text-secondary);
-  white-space: nowrap;
-  letter-spacing: 0.02em;
-  line-height: 1.5;
-  text-align: center;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.bar-link:hover {
+  color: var(--text-primary);
+}
+
+.bar-link.active {
+  color: var(--primary);
+}
+
+.bar-resume {
+  padding: 0.45rem 0.85rem;
+}
+
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+/* Section list in the home intro: a ruled track, with a lit pixel on it beside the section
+   being read */
+.navigation {
+  border-left: 1px solid var(--rule);
+  padding-left: 16px;
 }
 
 .nav-items {
@@ -43,27 +108,26 @@
   align-items: baseline;
   gap: 0.6em;
   padding: 5px 10px 5px 12px;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
   color: var(--text-secondary);
   text-decoration: none;
   cursor: pointer;
-  border-radius: 3px;
   position: relative;
-  transition: color 0.2s ease;
+  transition: color 0.15s ease;
   white-space: nowrap;
 }
 
 .nav-item::before {
   content: '';
   position: absolute;
-  left: -17px;
+  left: -19px;
   top: 50%;
-  width: 1px;
-  height: 0;
-  background: linear-gradient(var(--primary), var(--rose));
-  transform: translateY(-50%);
-  transition: height 0.2s ease;
+  width: 6px;
+  height: 6px;
+  background: var(--primary);
+  transform: translateY(-50%) scale(0);
+  transition: transform 0.15s steps(2, end);
 }
 
 .nav-item:hover {
@@ -75,103 +139,35 @@
 }
 
 .nav-item.active::before {
-  height: 16px;
+  transform: translateY(-50%) scale(1);
 }
 
+/* Icon slot before a label (the post page's back link) */
 .nav-index {
   color: var(--text-secondary);
-  opacity: 0.55;
-  font-size: 0.72rem;
+  font-size: var(--fs-chip);
 }
 
-.nav-item.active .nav-index {
-  color: var(--primary);
-  opacity: 1;
+.nav-name-cycle {
+  margin-top: 14px;
+  padding: 14px 16px 0;
+  border-top: 1px solid var(--rule);
+  width: 140px;
 }
 
-.nav-label {
-  letter-spacing: 0.01em;
-}
-
-.resume-corner-link {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-family: 'Space Mono', monospace;
-  font-size: 0.8rem;
+.nav-name-text {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
   color: var(--text-secondary);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.resume-corner-link:hover {
-  color: var(--primary);
-}
-
-.theme-toggle {
-  background: none;
-  border: 1px solid var(--divider);
-  color: var(--text-secondary);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-
-.theme-toggle:hover {
-  color: var(--primary);
-  border-color: var(--primary);
-}
-
-/* Floating toolbar: frosted so content scrolling underneath stays legible */
-.nav-corner {
-  position: fixed;
-  top: 24px;
-  right: 24px;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 5px 5px 5px 6px;
-  background: var(--overlay-bg);
-  border: 1px solid var(--border-light);
-  border-radius: 999px;
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.35);
-}
-
-.nav-corner .theme-toggle {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
-}
-
-.nav-corner .palette-trigger {
-  border-color: transparent;
-}
-
-.nav-corner .theme-toggle:hover,
-.nav-corner .palette-trigger:hover {
-  border-color: var(--primary);
+  white-space: nowrap;
+  line-height: 1.5;
+  text-align: center;
 }
 
 /* Mobile */
 .mobile-nav-bar {
   display: none;
-}
-
-.mobile-brand {
-  margin-right: auto;
-  font-family: 'Instrument Serif', serif;
-  font-size: 1.3rem;
-  color: var(--text-primary);
-  text-decoration: none;
-  cursor: pointer;
 }
 
 .mobile-toggle {
@@ -187,26 +183,28 @@
 }
 
 .mobile-menu {
-  background: var(--overlay-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid var(--divider);
+  background: var(--bg-darker);
+  border-bottom: 1px solid var(--rule);
   overflow: hidden;
   position: fixed;
-  top: 64px;
+  top: var(--bar-h);
   left: 0;
   right: 0;
   z-index: 999;
 }
 
 .mobile-menu .nav-items.mobile {
-  padding: 16px 24px 24px;
+  padding: 16px 20px 24px;
   gap: 6px;
 }
 
 .mobile-menu .nav-item {
   font-size: 0.95rem;
-  padding: 10px 12px;
+  padding: 10px 12px 10px 20px;
+}
+
+.mobile-menu .nav-item::before {
+  left: 4px;
 }
 
 @media (max-width: 1100px) {
@@ -220,20 +218,21 @@
     top: 0;
     left: 0;
     right: 0;
-    height: 64px;
+    height: var(--bar-h);
     align-items: center;
     gap: 0.75rem;
     padding: 0 20px;
-    background: var(--overlay-bg);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-bottom: 1px solid var(--divider);
+    background: var(--bg-darker);
+    border-bottom: 1px solid var(--rule);
     z-index: 1000;
   }
 }
 
 /* Accessibility */
-.nav-item:focus-visible {
+.nav-item:focus-visible,
+.bar-brand:focus-visible,
+.bar-link:focus-visible,
+.theme-toggle:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }

@@ -3,14 +3,13 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { FiGithub, FiLinkedin, FiMail, FiEdit3, FiFileText, FiArrowUpRight, FiArrowRight } from 'react-icons/fi';
 import Footer from '../components/Footer.jsx';
-import NeuralBackground from '../components/NeuralBackground.jsx';
 import JuliaFigure from '../components/JuliaFigure.jsx';
 import Connect from '../Connect.jsx';
 import OpenSource from '../OpenSource.jsx';
 import Projects from '../Projects';
 import Experience, { Education } from '../Experience';
 import Skills from '../Skills.jsx';
-import { RESUME_URL, navLinks } from '../site';
+import { RESUME_URL } from '../site';
 import { posts, hasWriting } from '../blog/posts';
 import PostRow from '../components/PostRow.jsx';
 import SectionNav from '../components/SectionNav.jsx';
@@ -20,14 +19,12 @@ import useDocumentTitle from '../useDocumentTitle';
 
 const LATEST_COUNT = 3;
 
-// *word* marks an accent (italic, primary colour) in the About statement.
+// *word* marks an accent (full ink against the body grey) in the About statement.
 const aboutStatement =
   "I'm a Data Science and Mathematics double major at UBC, graduating in 2028, and I *learn* *by* *building.* Since 2023 that's meant tutoring math and programming, shipping production bots as an intern, getting contributions merged into NVIDIA's cuDF, and now leading web development for UBC's Science Undergraduate Society. I'm most interested in where *statistical* *rigour* meets *real-world* *engineering* *constraints.*";
 
-// Hovered letters take each accent in turn.
-const LETTER_ACCENTS = ['var(--primary)', 'var(--rose)', 'var(--teal)', 'var(--amber)'];
-
-// Each letter rises in from a blur on load and turns italic on hover.
+// Each letter powers on from dots to solid pixels in turn, and changes pixel shape on hover
+// (the animation itself is in CSS; `--i` staggers it).
 function AnimatedName({ text }) {
   let letterIndex = 0;
   return (
@@ -37,17 +34,7 @@ function AnimatedName({ text }) {
           {word.split('').map((char) => {
             const i = letterIndex++;
             return (
-              <motion.span
-                key={i}
-                className="name-letter-wrap"
-                initial={{ opacity: 0, y: '0.35em', filter: 'blur(10px)' }}
-                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                transition={{ delay: 0.1 + i * 0.04, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <span className="name-letter" style={{ '--letter-accent': LETTER_ACCENTS[i % LETTER_ACCENTS.length] }}>
-                  {char}
-                </span>
-              </motion.span>
+              <span key={i} className="name-letter" style={{ '--i': i }}>{char}</span>
             );
           })}
           {w < text.split(' ').length - 1 && ' '}
@@ -102,25 +89,17 @@ const heroItem = {
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
+// Sections appear as they are: the page's one entrance is the name powering on.
 function Section({ id, title, subtitle, children }) {
-  const index = navLinks.find((link) => link.to === id)?.index;
   return (
-    <motion.section
-      id={id}
-      className="profile-section"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
-    >
+    <section id={id} className="profile-section">
       <header className="section-header">
-        {index && <span className="section-index">{index}</span>}
+        <a className="section-path" href={`#${id}`}>/{id}</a>
         <h2 className="section-title">{title}</h2>
-        <span className="section-rule" aria-hidden="true" />
+        {subtitle && <p className="section-subtitle">{subtitle}</p>}
       </header>
-      {subtitle && <p className="section-subtitle">{subtitle}</p>}
       {children}
-    </motion.section>
+    </section>
   );
 }
 
@@ -129,8 +108,6 @@ function Home() {
 
   return (
     <>
-      <NeuralBackground />
-
       {/* Wide screens: the intro stays pinned on the left while the sections scroll past */}
       <div className="home-layout">
         <motion.header
@@ -148,10 +125,6 @@ function Home() {
               I build machine learning systems, from computer vision pipelines to LLM
               inference engines, and contribute to open-source ML infrastructure
               like <strong>NVIDIA cuDF</strong>, <strong>Dynamo</strong>, and <strong>vLLM</strong>.
-            </motion.p>
-            <motion.p className="hero-now" variants={heroItem}>
-              <span className="hero-now-dot" aria-hidden="true" />
-              Currently Web Development Chair at the Science Undergraduate Society, UBC
             </motion.p>
 
             <motion.div className="hero-actions" variants={heroItem}>

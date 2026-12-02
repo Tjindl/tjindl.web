@@ -4,20 +4,30 @@
     border-top: 1px solid var(--divider);
 }
 
+/* The hover wash bleeds past the column on a pseudo-element, so the row rules stay column-width */
 .post-row {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: 120px 1fr;
     gap: 20px;
-    padding: 18px 10px;
-    margin: 0 -10px;
+    padding: 18px 0;
     border-bottom: 1px solid var(--divider);
-    border-radius: 8px;
     text-decoration: none;
-    transition: background-color 0.2s ease;
 }
 
-.post-row:hover {
+.post-row::before {
+    content: '';
+    position: absolute;
+    inset: 4px -10px;
+    z-index: -1;
     background: color-mix(in srgb, var(--primary) 7%, transparent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.post-row:hover::before {
+    opacity: 1;
 }
 
 .post-row:focus-visible {
@@ -26,7 +36,7 @@
 }
 
 .post-row-date {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
     color: var(--text-secondary);
     padding-top: 0.35rem;
@@ -39,7 +49,7 @@
 }
 
 .post-row-title {
-    font-family: 'Instrument Serif', serif;
+    font-family: var(--font-display);
     font-size: 1.55rem;
     line-height: 1.2;
     color: var(--text-primary);
@@ -67,14 +77,13 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-secondary);
 }
 
 .post-draft {
     padding: 1px 7px;
-    border-radius: 999px;
     border: 1px dashed var(--amber);
     color: var(--amber);
 }
@@ -84,7 +93,7 @@
     align-items: center;
     gap: 0.35rem;
     margin-top: 16px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
     color: var(--primary);
     text-decoration: none;

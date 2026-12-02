@@ -4,8 +4,7 @@
 
 .julia-stage {
     position: relative;
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
+    border: 1px solid var(--rule);
     overflow: hidden;
     background: var(--bg-darker);
 }
@@ -16,6 +15,7 @@
     aspect-ratio: 2 / 1;
     cursor: crosshair;
     touch-action: pan-y;
+    image-rendering: pixelated;
 }
 
 .julia-canvas:focus-visible {
@@ -31,11 +31,8 @@
     flex-direction: column;
     gap: 4px;
     padding: 6px 6px 5px;
-    background: color-mix(in srgb, var(--bg-darker) 82%, transparent);
-    border: 1px solid var(--border-light);
-    border-radius: 8px;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: var(--bg-darker);
+    border: 1px solid var(--rule);
     pointer-events: none;
 }
 
@@ -46,7 +43,7 @@
 }
 
 .julia-inset-label {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.64rem;
     color: var(--text-secondary);
     text-align: center;
@@ -57,12 +54,11 @@
     left: 12px;
     bottom: 12px;
     padding: 4px 10px;
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-secondary);
-    background: color-mix(in srgb, var(--bg-darker) 82%, transparent);
-    border: 1px solid var(--border-light);
-    border-radius: 999px;
+    background: var(--bg-darker);
+    border: 1px solid var(--rule);
     pointer-events: none;
     transition: opacity 0.4s ease;
 }
@@ -121,16 +117,16 @@
 }
 
 .fig-label {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-label);
-    color: var(--primary);
+    color: var(--text-secondary);
     margin-right: 0.5em;
 }
 
 /* Maths is set in STIX Two, with variables in italic */
 .math-inline,
 .julia-value {
-    font-family: 'STIX Two Text', 'Times New Roman', serif;
+    font-family: var(--font-math);
     font-size: 1.1em;
 }
 
@@ -161,10 +157,9 @@ i.math-inline {
 }
 
 .julia-badge {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
-    padding: 2px 9px;
-    border-radius: 999px;
+    padding: 2px 8px;
     color: var(--primary);
     background: rgba(var(--primary-rgb), 0.08);
     border: 1px solid rgba(var(--primary-rgb), 0.28);

@@ -30,20 +30,14 @@ function ProjectLinks({ project }) {
     );
 }
 
-// Tracks the cursor so the card's CSS glow can follow it.
-function trackPointer(e) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
-}
-
-function FeaturedCard({ project }) {
+function FeaturedCard({ project, index }) {
     return (
-        <article className="featured-card" data-accent={project.accent} onPointerMove={trackPointer}>
+        <article className="featured-card">
             <header className="featured-header">
-                <h3 className="featured-name">{project.name}</h3>
+                <span className="featured-index">{String(index + 1).padStart(2, '0')}</span>
                 <ProjectLinks project={project} />
             </header>
+            <h3 className="featured-name">{project.name}</h3>
             <p className="featured-tagline">{project.tagline}</p>
 
             <dl className="featured-stats">
@@ -88,8 +82,8 @@ const Projects = () => {
     return (
         <div className="projects">
             <div className="featured-list">
-                {featured.map((project) => (
-                    <FeaturedCard project={project} key={project.name} />
+                {featured.map((project, i) => (
+                    <FeaturedCard project={project} index={i} key={project.name} />
                 ))}
             </div>
 

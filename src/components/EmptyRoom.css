@@ -1,0 +1,442 @@
+/* Every length is in cqw (1% of the figure's width), so the whole room scales with the column
+   and the 3D geometry needs no JavaScript. */
+.empty-room {
+    container-type: inline-size;
+    margin: 0.5rem 0 2.25rem;
+}
+
+.er-stage {
+    --w: 100cqw;            /* room width = frame width, so the open front sits flush with the frame */
+    --h: 62.5cqw;           /* room height = frame height (16:10) */
+    --d: 45cqw;             /* room depth */
+    --paper: var(--bg-darker);
+    --edge: rgba(var(--ink-rgb), 0.42);
+    --line: rgba(var(--ink-rgb), 0.12);
+    --hatch: rgba(var(--ink-rgb), 0.2);
+
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    perspective: 115cqw;
+    perspective-origin: 50% 36%;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    /* Vertical drags still scroll the page; sideways drags stay with the page as pointer moves. */
+    touch-action: pan-y;
+}
+
+/* A zero-size point at the centre of the room; everything is placed relative to it. */
+.er-room {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--d) / -2));
+    /* On load the room starts far off and the camera dollies in until its front fills the frame. */
+    animation: er-enter 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Walls: each is centred on the room's origin, then turned to face inwards and pushed out. */
+.er-wall {
+    position: absolute;
+    border: 1px solid var(--edge);
+    background-color: var(--paper);
+}
+
+.er-back,
+.er-left,
+.er-right {
+    /* A skirting line along the bottom of each wall. */
+    background-image: linear-gradient(to top, transparent 1.6cqw, var(--edge) 0 calc(1.6cqw + 1px), transparent 0);
+}
+
+.er-back {
+    width: var(--w);
+    height: var(--h);
+    left: calc(var(--w) / -2);
+    top: calc(var(--h) / -2);
+    transform: translateZ(calc(var(--d) / -2));
+}
+
+.er-floor,
+.er-ceiling {
+    width: var(--w);
+    height: var(--d);
+    left: calc(var(--w) / -2);
+    top: calc(var(--d) / -2);
+}
+
+.er-floor {
+    transform: rotateX(90deg) translateZ(calc(var(--h) / -2));
+    background-color: color-mix(in srgb, var(--paper), rgb(var(--ink-rgb)) 3%);
+    /* Contact shadows under the plinth (centred at z = -9) and the bench (x = -20, z = 12), then
+       the spotlight's pool, then the tiles. */
+    background-image:
+        radial-gradient(ellipse 10% 19% at 50% 30%, rgba(var(--ink-rgb), 0.28) 60%, transparent),
+        radial-gradient(ellipse 14% 10% at 30% 77%, rgba(var(--ink-rgb), 0.16), transparent),
+        radial-gradient(ellipse 22% 34% at 50% 32%, rgba(var(--primary-rgb), 0.16), transparent 70%),
+        repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 6.25cqw),
+        repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 5.625cqw);
+}
+
+.er-ceiling {
+    transform: rotateX(-90deg) translateZ(calc(var(--h) / -2));
+    background-color: color-mix(in srgb, var(--paper), rgb(var(--ink-rgb)) 7%);
+    /* A lighting track down the middle: two thin rails, which a solid band rendered as a grey bar. */
+    background-image: linear-gradient(90deg,
+        transparent calc(50% - 0.7cqw), var(--edge) 0 calc(50% - 0.7cqw + 1px),
+        transparent 0 calc(50% + 0.7cqw), var(--edge) 0 calc(50% + 0.7cqw + 1px), transparent 0);
+}
+
+.er-left,
+.er-right {
+    width: var(--d);
+    height: var(--h);
+    left: calc(var(--d) / -2);
+    top: calc(var(--h) / -2);
+}
+
+.er-left {
+    transform: rotateY(90deg) translateZ(calc(var(--w) / -2));
+    background-color: color-mix(in srgb, var(--paper), rgb(var(--ink-rgb)) 5%);
+}
+
+.er-right {
+    transform: rotateY(-90deg) translateZ(calc(var(--w) / -2));
+    background-color: color-mix(in srgb, var(--paper), rgb(var(--ink-rgb)) 2.5%);
+}
+
+/* Where a painting used to hang: an unfaded patch of wall, a dashed outline and the nail. */
+.er-ghost {
+    position: absolute;
+    left: 12cqw;
+    top: 17cqw;
+    width: 20cqw;
+    height: 14cqw;
+    border: 1px dashed var(--edge);
+    background: var(--paper);
+}
+
+.er-ghost::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2.4cqw;
+    width: 0.7cqw;
+    height: 0.7cqw;
+    margin-left: -0.35cqw;
+    background: rgba(var(--ink-rgb), 0.55);
+}
+
+/* Gallery wall text */
+.er-room-title {
+    position: absolute;
+    left: 7cqw;
+    top: 6cqw;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 4.5cqw;
+    line-height: 1;
+    color: var(--text-primary);
+}
+
+.er-placard {
+    position: absolute;
+    left: 66cqw;
+    top: 30cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35cqw;
+    padding: 1.2cqw 1.5cqw;
+    border: 1px solid var(--edge);
+    background: color-mix(in srgb, var(--paper), white 35%);
+    font-family: var(--font-mono);
+    font-size: 1.7cqw;
+    line-height: 1.25;
+    color: var(--text-secondary);
+}
+
+[data-theme='dark'] .er-placard {
+    background: color-mix(in srgb, var(--paper), white 6%);
+}
+
+.er-placard-title {
+    color: var(--text-primary);
+}
+
+/* A light from the ceiling track onto the plinth: a flat trapezoid, faded towards the floor. The
+   cone is clipped on the pseudo-element and blurred on its parent, because a filter on the clipped
+   element itself would be cut back to a hard edge. */
+.er-beam {
+    position: absolute;
+    width: 26cqw;
+    height: 47.5cqw;                 /* ceiling (-31.25) down to the plinth top (16.25) */
+    left: -13cqw;
+    top: -23.75cqw;
+    transform: translate3d(0, -7.5cqw, -9cqw);
+    filter: blur(0.6cqw);
+    pointer-events: none;
+}
+
+.er-beam::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+    background: linear-gradient(to bottom, rgba(var(--primary-rgb), 0.24), rgba(var(--primary-rgb), 0.04));
+}
+
+.er-lamp {
+    --bw: 3.2cqw;
+    --bh: 2.8cqw;
+    --bd: 3.2cqw;
+    transform: translate3d(0, calc(var(--h) / -2 + 1.4cqw), -9cqw);
+}
+
+/* The lit lens, seen from below. */
+.er-lamp .er-block-bottom {
+    background: var(--primary);
+}
+
+.er-mote {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0.4cqw;
+    height: 0.4cqw;
+    margin: -0.2cqw;
+    background: var(--primary);
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), var(--z));
+    animation: er-mote var(--dur) ease-in-out var(--delay) infinite;
+}
+
+/* Blocks: a box of six faces around a zero-size point, sized by --bw, --bh and --bd. */
+.er-block {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+}
+
+.er-block-face {
+    position: absolute;
+    border: 1px solid var(--edge);
+    background: var(--paper);
+}
+
+.er-block-front,
+.er-block-back {
+    width: var(--bw);
+    height: var(--bh);
+    left: calc(var(--bw) / -2);
+    top: calc(var(--bh) / -2);
+}
+
+.er-block-left,
+.er-block-right {
+    width: var(--bd);
+    height: var(--bh);
+    left: calc(var(--bd) / -2);
+    top: calc(var(--bh) / -2);
+}
+
+.er-block-top,
+.er-block-bottom {
+    width: var(--bw);
+    height: var(--bd);
+    left: calc(var(--bw) / -2);
+    top: calc(var(--bd) / -2);
+}
+
+.er-block-front  { transform: translateZ(calc(var(--bd) / 2)); }
+.er-block-back   { transform: rotateY(180deg) translateZ(calc(var(--bd) / 2)); }
+.er-block-left   { transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2)); }
+.er-block-right  { transform: rotateY(90deg) translateZ(calc(var(--bw) / 2)); }
+.er-block-top    { transform: rotateX(90deg) translateZ(calc(var(--bh) / 2)); }
+.er-block-bottom { transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2)); }
+
+/* Line-art shading: hatched sides, plain lit faces. */
+.er-plinth .er-block-left,
+.er-plinth .er-block-right,
+.er-cube.is-solid .er-block-left,
+.er-cube.is-solid .er-block-right,
+.er-cube.is-solid .er-block-bottom {
+    background: repeating-linear-gradient(45deg, var(--hatch) 0 1px, transparent 1px 0.9cqw), var(--paper);
+}
+
+.er-plinth {
+    --bw: 15cqw;
+    --bh: 15cqw;
+    --bd: 15cqw;
+    transform: translate3d(0, calc(var(--h) / 2 - 7.5cqw), -9cqw);
+}
+
+/* A line around the plinth's front, like a moulding. */
+.er-plinth .er-block-front {
+    background: linear-gradient(to bottom, transparent 1.4cqw, var(--edge) 0 calc(1.4cqw + 1px), transparent 0), var(--paper);
+}
+
+/* The exhibit's shadow on the plinth, kept in step with the ∅ above it: the same 6s bob (smaller
+   and fainter as it rises) and 7s sway. A sway of a about the vertical axis is a turn of -a in the
+   plane of the top face. */
+.er-plinth .er-block-top::after {
+    content: '';
+    position: absolute;
+    inset: 41% 13%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(var(--ink-rgb), 0.3), transparent);
+    rotate: 28deg;
+    animation:
+        er-shadow-bob 6s ease-in-out infinite alternate,
+        er-shadow-sway 7s ease-in-out infinite alternate;
+}
+
+/* A gallery bench in the foreground: being nearest the eye, it shifts most as the eye moves, which
+   is what sells the depth. Placed at floor level; its parts are offset upwards from there. */
+.er-bench {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    transform: translate3d(-20cqw, calc(var(--h) / 2), 12cqw);
+}
+
+.er-bench-seat {
+    --bw: 24cqw;
+    --bh: 1.8cqw;
+    --bd: 7cqw;
+    transform: translateY(-5.9cqw);
+}
+
+.er-bench-seat .er-block-front {
+    background: repeating-linear-gradient(0deg, var(--hatch) 0 1px, transparent 1px 0.45cqw), var(--paper);
+}
+
+.er-bench-leg {
+    --bw: 1.4cqw;
+    --bh: 5cqw;
+    --bd: 6cqw;
+}
+
+.er-bench-leg-l { transform: translate3d(-10cqw, -2.5cqw, 0); }
+.er-bench-leg-r { transform: translate3d(10cqw, -2.5cqw, 0); }
+
+/* The exhibit: the empty set, floating and slowly turning above the plinth. */
+.er-sign {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    transform: translate3d(0, 5cqw, -9cqw);
+    animation: er-bob 6s ease-in-out infinite alternate;
+}
+
+/* A sway, not a full turn: edge-on, the stacked layers read as a smear rather than a ∅. */
+.er-sign-sway {
+    transform-style: preserve-3d;
+    transform: rotateY(-28deg);
+    animation: er-sway 7s ease-in-out infinite alternate;
+}
+
+.er-sign-layer {
+    position: absolute;
+    width: 18cqw;
+    height: 18cqw;
+    left: -9cqw;
+    top: -9cqw;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-math);
+    font-size: 16cqw;
+    line-height: 1;
+    color: var(--primary-strong);
+    transform: translateZ(calc(var(--i) * -0.3cqw));
+}
+
+.er-sign-layer:first-child {
+    color: var(--primary);
+}
+
+[data-theme='dark'] .er-sign-layer:first-child {
+    text-shadow: 0 0 2.5cqw rgba(var(--primary-rgb), 0.55);
+}
+
+/* Floating cubes: placed by --x/--y/--z, bobbing on `translate`, tumbling on `transform`. */
+.er-float {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    transform: translate3d(var(--x), var(--y), var(--z));
+    animation: er-bob var(--bob) ease-in-out var(--delay) infinite alternate;
+}
+
+.er-cube {
+    --bw: var(--s);
+    --bh: var(--s);
+    --bd: var(--s);
+    transform: rotateX(-24deg) rotateY(36deg);
+    animation: er-tumble var(--spin) linear var(--delay) infinite;
+}
+
+.er-cube:not(.is-solid) .er-block-face {
+    background: transparent;
+}
+
+@keyframes er-bob {
+    from { translate: 0 -1cqw 0; }
+    to   { translate: 0 1cqw 0; }
+}
+
+@keyframes er-sway {
+    from { transform: rotateY(-35deg); }
+    to   { transform: rotateY(35deg); }
+}
+
+@keyframes er-tumble {
+    from { transform: rotateX(0deg) rotateY(0deg); }
+    to   { transform: rotateX(360deg) rotateY(720deg); }
+}
+
+@keyframes er-enter {
+    from { transform: translateZ(calc(var(--d) / -2 - 70cqw)); }
+}
+
+@keyframes er-shadow-bob {
+    from { scale: 0.8; opacity: 0.6; }
+    to   { scale: 1; opacity: 1; }
+}
+
+@keyframes er-shadow-sway {
+    from { rotate: 35deg; }
+    to   { rotate: -35deg; }
+}
+
+@keyframes er-mote {
+    0%      { opacity: 0; translate: 0 0 0; }
+    30%,
+    70%     { opacity: 0.6; }
+    100%    { opacity: 0; translate: 0.8cqw -4cqw 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .er-room,
+    .er-sign,
+    .er-sign-sway,
+    .er-plinth .er-block-top::after,
+    .er-float,
+    .er-cube,
+    .er-mote {
+        animation: none;
+    }
+
+    .er-mote {
+        opacity: 0.5;
+    }
+}

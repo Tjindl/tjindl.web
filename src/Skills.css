@@ -1,35 +1,26 @@
+/* A ruled two-column table: category on the left, chips on the right */
 .skills-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    border-top: 1px solid var(--text-primary);
 }
 
 .skills-row {
     display: flex;
     align-items: flex-start;
     gap: 24px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--divider);
 }
 
 .skills-category {
-    font-family: 'Space Mono', monospace;
-    font-size: var(--fs-label);
+    font-family: var(--font-mono);
+    font-size: var(--fs-chip);
     color: var(--text-secondary);
     width: 140px;
     flex-shrink: 0;
-    padding-top: 0.15rem;
+    padding-top: 0.3rem;
     white-space: nowrap;
-}
-
-/* Each category is keyed by one of the accents */
-.skills-category::before {
-    content: '';
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    margin-right: 0.55rem;
-    border-radius: 50%;
-    background: var(--category-accent, var(--primary));
-    vertical-align: 0.1em;
 }
 
 .skills-items {
@@ -40,23 +31,23 @@
 }
 
 .skill-chip {
-    font-family: 'Space Mono', monospace;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
     color: var(--text-body);
-    background: var(--bg-darker);
+    background: var(--surface);
     border: 1px solid var(--border-light);
-    border-radius: 5px;
-    padding: 3px 8px;
+    padding: 4px 9px;
     line-height: 1.3;
 }
 
 @media (max-width: 600px) {
     .skills-row {
         flex-direction: column;
-        gap: 4px;
+        gap: 8px;
     }
 
     .skills-category {
         width: auto;
+        padding-top: 0;
     }
 }

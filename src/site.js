@@ -3,9 +3,12 @@ import { hasWriting } from './blog/posts';
 
 export const RESUME_URL = `${import.meta.env.BASE_URL}assets/resume/TjindlResumeLatest.pdf`;
 
-// Home page sections in order; `index` is shown in the nav and section headers.
+// Height of the fixed top bar in px (matches --bar-h in App.css); scroll links land just below it.
+export const BAR_HEIGHT = 56;
+
+// Home page sections in order. `to` is the section's id, shown as its address (/about).
 // The Writing section only exists once there are posts.
-const sections = [
+export const navLinks = [
     { name: 'About', to: 'about' },
     { name: 'Open Source', to: 'opensource' },
     { name: 'Projects', to: 'projects' },
@@ -15,8 +18,6 @@ const sections = [
     { name: 'Skills', to: 'skills' },
     { name: 'Connect', to: 'connect' },
 ];
-
-export const navLinks = sections.map((section, i) => ({ ...section, index: String(i + 1).padStart(2, '0') }));
 
 export const EMAIL = 'tushar.bzp05@gmail.com';
 

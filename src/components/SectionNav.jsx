@@ -1,8 +1,8 @@
 import { Link as ScrollLink } from 'react-scroll';
-import { navLinks } from '../site';
+import { navLinks, BAR_HEIGHT } from '../site';
 import useActiveSection from '../useActiveSection';
 
-// Numbered links to the home page sections, highlighting the one being read.
+// Links to the home page sections, marking the one being read.
 function SectionNav({ className = '' }) {
     const active = useActiveSection();
 
@@ -16,11 +16,10 @@ function SectionNav({ className = '' }) {
                         href={`#${link.to}`}
                         smooth={true}
                         duration={500}
-                        offset={-32}
+                        offset={-BAR_HEIGHT}
                         className={`nav-item ${active === link.to ? 'active' : ''}`}
                         aria-current={active === link.to ? 'location' : undefined}
                     >
-                        <span className="nav-index">{link.index}</span>
                         <span className="nav-label">{link.name}</span>
                     </ScrollLink>
                 ))}

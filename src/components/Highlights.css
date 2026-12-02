@@ -1,40 +1,33 @@
+/* A ruled strip of figures, like the summary row of a table: a heavy rule on top, hairlines
+   between cells, and pixel numerals */
 .highlights {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin-top: 40px;
-    background: var(--border-light);
-    border: 1px solid var(--border-light);
-    border-radius: 12px;
-    overflow: hidden;
+    margin-top: 48px;
+    border-top: 1px solid var(--text-primary);
+    border-bottom: 1px solid var(--rule);
 }
 
 .highlights-item {
-    --accent: var(--primary);
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 18px 18px 20px;
-    background: var(--bg-darker);
+    gap: 0.55rem;
+    padding: 20px 18px 22px;
+    border-left: 1px solid var(--rule);
 }
 
-.highlights-item[data-accent='rose'] {
-    --accent: var(--rose);
-}
-
-.highlights-item[data-accent='teal'] {
-    --accent: var(--teal);
-}
-
-.highlights-item[data-accent='amber'] {
-    --accent: var(--amber);
+.highlights-item:first-child {
+    border-left: none;
+    padding-left: 0;
 }
 
 .highlights-value {
-    font-family: 'Instrument Serif', serif;
+    font-family: var(--font-display);
     font-size: 2.5rem;
+    font-weight: 400;
+    letter-spacing: 0;
     line-height: 1;
-    color: var(--accent);
+    color: var(--text-primary);
 }
 
 .highlights-label {
@@ -45,14 +38,25 @@
 
 .highlights-note {
     display: block;
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
     font-size: var(--fs-chip);
-    line-height: 1.4;
+    line-height: 1.5;
     color: var(--text-secondary);
 }
 
 @media (max-width: 760px) {
     .highlights {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Two columns: the left cell of each row loses its rule and inset; rows are ruled between */
+    .highlights-item:nth-child(odd) {
+        border-left: none;
+        padding-left: 0;
+    }
+
+    .highlights-item:nth-child(n + 3) {
+        border-top: 1px solid var(--rule);
     }
 }
